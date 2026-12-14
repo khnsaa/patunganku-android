@@ -1,8 +1,10 @@
 package com.patunganku.app.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -10,23 +12,40 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.patunganku.app.components.*
+import com.patunganku.app.domain.model.Bill
+import com.patunganku.app.state.calculateGrandTotal
+import com.patunganku.app.state.isAllPaid
 import com.patunganku.app.utils.*
-import com.patunganku.app.utils.formatRupiah
+import kotlin.math.roundToLong
 
 @Composable
 fun HomeScreen(
-    userName: String = "syahrini",
+    userName: String = "Pengguna",
+    bills: List<Bill> = emptyList(),
     onScanClick: () -> Unit = {},
     onCreateClick: () -> Unit = {},
-    onSummaryClick: () -> Unit = {}
+    onSummaryClick: (Bill) -> Unit = {},
+    onSeeAllHistoryClick: () -> Unit = {},
+    onBillClick: (Bill) -> Unit = {},
+    onProfileClick: () -> Unit = {}
 ) {
+    val latestBill = bills.firstOrNull()
+    val recentBills = bills.take(3)
+
     Scaffold(
         containerColor = Background,
         bottomBar = {
-            BottomNavigation(onCreateClick = onCreateClick)
+            BottomNavigation(
+                selectedTab = "Home",
+                onHomeClick = {},
+                onHistoryClick = onSeeAllHistoryClick,
+                onCreateClick = onCreateClick,
+                onProfileClick = onProfileClick
+            )
         }
     ) { padding ->
         Column(
@@ -55,7 +74,12 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            TotalCard(onSummaryClick = onSummaryClick)
+            TotalCard(
+                latestBill = latestBill,
+                onSummaryClick = {
+                    latestBill?.let { onSummaryClick(it) }
+                }
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -110,27 +134,55 @@ fun HomeScreen(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = Maroon,
-                    modifier = Modifier.clickable { }
+                    modifier = Modifier.clickable { onSeeAllHistoryClick() }
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            HistoryCard(
-                initial = "S",
-                title = "Makan di Tom Sushi",
-                date = "Hari ini • 12.30",
-                amount = formatRupiah(285000L)
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            HistoryCard(
-                initial = "K",
-                title = "Kopi & dessert",
-                date = "Kemarin • 19.15",
-                amount = formatRupiah(96000L)
-            )
+            if (recentBills.isEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(15.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(0.7.dp, BorderPink)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Belum ada riwayat patungan",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextDark
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Mulai dengan Scan struk atau Input manual untuk mencatat sesi patungan pertamamu.",
+                            fontSize = 11.sp,
+                            color = TextGray,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            } else {
+                recentBills.forEach { bill ->
+                    val initialChar = bill.title.trim().firstOrNull()?.toString() ?: "P"
+                    HistoryCard(
+                        initial = initialChar,
+                        title = bill.title,
+                        date = bill.dateTime,
+                        amount = formatRupiah(bill.calculateGrandTotal().roundToLong()),
+                        memberCount = bill.participants.size,
+                        isAllPaid = bill.isAllPaid(),
+                        onClick = { onBillClick(bill) }
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
         }

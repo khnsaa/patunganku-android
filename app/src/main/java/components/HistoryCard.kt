@@ -2,6 +2,7 @@ package com.patunganku.app.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,10 +23,15 @@ fun HistoryCard(
     initial: String,
     title: String,
     date: String,
-    amount: String
+    amount: String,
+    memberCount: Int = 4,
+    isAllPaid: Boolean? = null,
+    onClick: () -> Unit = {}
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(15.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.White
@@ -40,13 +46,13 @@ fun HistoryCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(36.dp)
                     .background(LightPink, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = initial,
-                    fontSize = 12.sp,
+                    text = initial.uppercase(),
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = Maroon
                 )
@@ -57,7 +63,7 @@ fun HistoryCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextDark
                 )
@@ -65,8 +71,8 @@ fun HistoryCard(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = date,
-                    fontSize = 9.sp,
+                    text = "$date • $memberCount anggota",
+                    fontSize = 10.sp,
                     color = TextGray
                 )
             }
@@ -74,18 +80,37 @@ fun HistoryCard(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = amount,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextDark
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Text(
-                    text = "4 anggota",
-                    fontSize = 9.sp,
-                    color = TextGray
-                )
+                if (isAllPaid != null) {
+                    val statusText = if (isAllPaid) "Selesai" else "Belum lunas"
+                    val statusBg = if (isAllPaid) Color(0xFFE7F7EE) else Color(0xFFFFF1E6)
+                    val statusColor = if (isAllPaid) Color(0xFF1F8B4D) else Color(0xFFC25E00)
+
+                    Box(
+                        modifier = Modifier
+                            .background(statusBg, RoundedCornerShape(6.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = statusText,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = statusColor
+                        )
+                    }
+                } else {
+                    Text(
+                        text = "$memberCount anggota",
+                        fontSize = 9.sp,
+                        color = TextGray
+                    )
+                }
             }
         }
     }
