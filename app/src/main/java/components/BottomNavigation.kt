@@ -16,7 +16,11 @@ import com.patunganku.app.utils.TextGray
 
 @Composable
 fun BottomNavigation(
-    onCreateClick: () -> Unit = {}
+    selectedTab: String = "Home",
+    onHomeClick: () -> Unit = {},
+    onHistoryClick: () -> Unit = {},
+    onCreateClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {}
 ) {
     Surface(
         color = Color.White,
@@ -30,15 +34,30 @@ fun BottomNavigation(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            NavigationItem("⌂", "Home", true)
-            NavigationItem("◷", "Riwayat", false)
             NavigationItem(
-                "+",
-                "Buat",
-                false,
+                icon = "⌂",
+                title = "Home",
+                selected = selectedTab == "Home",
+                onClick = onHomeClick
+            )
+            NavigationItem(
+                icon = "◷",
+                title = "Riwayat",
+                selected = selectedTab == "Riwayat",
+                onClick = onHistoryClick
+            )
+            NavigationItem(
+                icon = "+",
+                title = "Buat",
+                selected = selectedTab == "Buat",
                 onClick = onCreateClick
             )
-            NavigationItem("♙", "Profil", false)
+            NavigationItem(
+                icon = "♙",
+                title = "Profil",
+                selected = selectedTab == "Profil",
+                onClick = onProfileClick
+            )
         }
     }
 }

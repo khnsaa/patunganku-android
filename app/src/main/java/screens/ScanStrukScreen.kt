@@ -1,28 +1,65 @@
 package com.patunganku.app.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.patunganku.app.components.BackButton
 import com.patunganku.app.components.ReceiptIllustration
 import com.patunganku.app.components.SourceOption
-import com.patunganku.app.utils.*
+import com.patunganku.app.utils.TextDark
+import com.patunganku.app.utils.TextGray
 
 @Composable
-fun ScanStrukScreen(onBack: () -> Unit) {
+fun ScanStrukScreen(
+    onBack: () -> Unit,
+    onOpenCamera: () -> Unit = {},
+    onImageSelected: (Uri) -> Unit = {}
+) {
+    val context = LocalContext.current
+
+    // 1. Launcher Android Photo Picker (Galeri tanpa izin penyimpanan penuh)
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onImageSelected(uri)
+        }
+    }
+
+    // 2. Launcher Permintaan Izin Kamera On-Demand (Sesuai Kebijakan Play Store)
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            onOpenCamera()
+        } else {
+            Toast.makeText(
+                context,
+                "Izin kamera diperlukan untuk memotret struk. Kamu tetap bisa memilih foto dari Galeri.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -73,7 +110,18 @@ fun ScanStrukScreen(onBack: () -> Unit) {
             icon = "▣",
             title = "Kamera",
             subtitle = "Ambil foto struk secara langsung",
-            onClick = {}
+            onClick = {
+                val hasPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.CAMERA
+                ) == PackageManager.PERMISSION_GRANTED
+
+                if (hasPermission) {
+                    onOpenCamera()
+                } else {
+                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                }
+            }
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -82,7 +130,11 @@ fun ScanStrukScreen(onBack: () -> Unit) {
             icon = "▨",
             title = "Galeri",
             subtitle = "Pilih foto dari perangkat",
-            onClick = {}
+            onClick = {
+                photoPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            }
         )
 
         Spacer(modifier = Modifier.height(42.dp))
