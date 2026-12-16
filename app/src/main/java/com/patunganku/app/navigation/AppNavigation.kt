@@ -3,13 +3,25 @@ package com.patunganku.app.navigation
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.patunganku.app.domain.model.Bill
+import com.patunganku.app.screens.SplitScreen
+import com.patunganku.app.screens.SummaryScreen
+import com.patunganku.app.state.PatunganState
+import screens.AssignMenuScreen
+import screens.PaymentStatusScreen
+import screens.SplitMethodScreen
+import screens.TaxServiceScreen
 
 object ScreenRoutes {
     const val SPLASH = "splash"
@@ -34,6 +46,18 @@ object ScreenRoutes {
 fun AppNavigation(
     navController: NavHostController = rememberNavController()
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val patunganState = remember { PatunganState(context, scope) }
+    val activeBill = remember { mutableStateOf<Bill?>(null) }
+
+    fun finalizeBillAndOpenSummary() {
+        val completedBill = patunganState.buildCurrentBill()
+        activeBill.value = completedBill
+        patunganState.saveBillToHistory(completedBill)
+        navController.navigate(ScreenRoutes.SUMMARY)
+    }
+
     NavHost(
         navController = navController,
         startDestination = ScreenRoutes.SPLASH
@@ -87,57 +111,106 @@ fun AppNavigation(
             PlaceholderScreen(
                 title = "Edit Menu",
                 nextLabel = "Lanjut ke Split",
-                onNext = { navController.navigate(ScreenRoutes.SPLIT_MEMBERS) }
+                onNext = {
+                    if (patunganState.draftItems.isEmpty()) {
+                        patunganState.addManualItem("Nasi Goreng Spesial", 35000.0)
+                        patunganState.addManualItem("Ayam Bakar Madu", 45000.0)
+                        patunganState.addManualItem("Es Teh Manis (2x)", 16000.0)
+                    }
+                    navController.navigate(ScreenRoutes.SPLIT_MEMBERS)
+                }
             )
         }
 
-        // --- MODUL 2: SPLIT ANGGOTA, PILIH MENU, METODE & BIAYA ---
+        // --- MODUL 2: SPLIT ANGGOTA, METODE, PILIH MENU & BIAYA ---
         composable(ScreenRoutes.SPLIT_MEMBERS) {
-            PlaceholderScreen(
-                title = "Split — Siapa Saja yang Ikut?",
-                nextLabel = "Pilih Menu Setiap Anggota",
-                onNext = { navController.navigate(ScreenRoutes.ASSIGN_MENU) }
-            )
-        }
-
-        composable(ScreenRoutes.ASSIGN_MENU) {
-            PlaceholderScreen(
-                title = "Pilih Menu Tiap Orang",
-                nextLabel = "Lanjut ke Metode Split",
-                onNext = { navController.navigate(ScreenRoutes.SPLIT_METHOD) }
+            SplitScreen(
+                participants = patunganState.draftParticipants,
+                onAddParticipant = patunganState::addParticipant,
+                onRemoveParticipant = patunganState::removeParticipant,
+                onBack = { navController.popBackStack() },
+                onContinue = { navController.navigate(ScreenRoutes.SPLIT_METHOD) }
             )
         }
 
         composable(ScreenRoutes.SPLIT_METHOD) {
-            PlaceholderScreen(
-                title = "Metode Split (Bagi Rata / Per Menu)",
-                nextLabel = "Lanjut ke Pengaturan Biaya",
-                onNext = { navController.navigate(ScreenRoutes.TAX_SERVICE) }
+            SplitMethodScreen(
+                isEqualSplit = patunganState.isEqualSplit,
+                onSelectEqualSplit = patunganState::updateEqualSplit,
+                onBack = { navController.popBackStack() },
+                onGoToAssignMenu = { navController.navigate(ScreenRoutes.ASSIGN_MENU) },
+                onGoToSummary = { finalizeBillAndOpenSummary() }
+            )
+        }
+
+        composable(ScreenRoutes.ASSIGN_MENU) {
+            AssignMenuScreen(
+                participants = patunganState.draftParticipants,
+                items = patunganState.draftItems,
+                onToggleItemParticipant = patunganState::toggleItemParticipant,
+                onBack = { navController.popBackStack() },
+                onContinue = { navController.navigate(ScreenRoutes.TAX_SERVICE) }
             )
         }
 
         composable(ScreenRoutes.TAX_SERVICE) {
-            PlaceholderScreen(
-                title = "Pengaturan Biaya (Pajak & Layanan)",
-                nextLabel = "Hitung Tagihan",
-                onNext = { navController.navigate(ScreenRoutes.SUMMARY) }
+            TaxServiceScreen(
+                subtotal = patunganState.draftSubtotal,
+                taxPercent = patunganState.taxPercent,
+                serviceChargePercent = patunganState.serviceChargePercent,
+                onTaxAndServiceChange = patunganState::updateTaxAndService,
+                onBack = { navController.popBackStack() },
+                onCalculate = { finalizeBillAndOpenSummary() }
             )
         }
 
         // --- MODUL 3: RINGKASAN, STATUS PEMBAYARAN & RIWAYAT ---
         composable(ScreenRoutes.SUMMARY) {
-            PlaceholderScreen(
-                title = "Ringkasan Tagihan per Orang",
-                nextLabel = "Lanjut ke Status Pembayaran",
-                onNext = { navController.navigate(ScreenRoutes.PAYMENT_STATUS) }
+            val currentBill = activeBill.value
+            val paymentMap = currentBill?.participants?.associate { it.id to it.isPaid } ?: emptyMap()
+
+            SummaryScreen(
+                bill = currentBill,
+                summaries = patunganState.draftSummaries,
+                paymentStatuses = paymentMap,
+                onStatusToggle = { participantId ->
+                    val target = activeBill.value ?: return@SummaryScreen
+                    val updatedParticipants = target.participants.map { p ->
+                        if (p.id == participantId) p.copy(isPaid = !p.isPaid) else p
+                    }
+                    val updatedBill = target.copy(participants = updatedParticipants)
+                    activeBill.value = updatedBill
+                    patunganState.saveBillToHistory(updatedBill)
+                },
+                onBack = { navController.popBackStack() },
+                onContinue = { navController.navigate(ScreenRoutes.PAYMENT_STATUS) }
             )
         }
 
         composable(ScreenRoutes.PAYMENT_STATUS) {
-            PlaceholderScreen(
-                title = "Status Pembayaran & Share WhatsApp",
-                nextLabel = "Lihat Semua Riwayat",
-                onNext = { navController.navigate(ScreenRoutes.HISTORY) }
+            PaymentStatusScreen(
+                bill = activeBill.value,
+                summaries = patunganState.draftSummaries,
+                onTogglePaid = { participantId ->
+                    val target = activeBill.value ?: return@PaymentStatusScreen
+                    val updatedParticipants = target.participants.map { p ->
+                        if (p.id == participantId) p.copy(isPaid = !p.isPaid) else p
+                    }
+                    val updatedBill = target.copy(participants = updatedParticipants)
+                    activeBill.value = updatedBill
+                    patunganState.saveBillToHistory(updatedBill)
+                },
+                onSaveHistory = {
+                    val billToSave = activeBill.value ?: patunganState.buildCurrentBill()
+                    activeBill.value = billToSave
+                    patunganState.saveBillToHistory(billToSave)
+                },
+                onGoHome = {
+                    navController.navigate(ScreenRoutes.HOME) {
+                        popUpTo(ScreenRoutes.HOME) { inclusive = true }
+                    }
+                },
+                onBack = { navController.popBackStack() }
             )
         }
 
@@ -164,9 +237,6 @@ fun AppNavigation(
     }
 }
 
-/**
- * Layar sementara untuk menguji alur navigasi sebelum layar asli tiap modul digabungkan.
- */
 @Composable
 private fun PlaceholderScreen(
     title: String,

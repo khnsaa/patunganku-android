@@ -1,4 +1,4 @@
-package com.patunganku.app.screens
+package screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -19,12 +19,13 @@ import com.patunganku.app.components.*
 import com.patunganku.app.domain.model.Bill
 import com.patunganku.app.state.calculateGrandTotal
 import com.patunganku.app.state.isAllPaid
+import com.patunganku.app.ui.theme.AnthropicSansFamily
 import com.patunganku.app.utils.*
 import kotlin.math.roundToLong
 
 @Composable
 fun HomeScreen(
-    userName: String = "Pengguna",
+    userName: String = "Diah",
     bills: List<Bill> = emptyList(),
     onScanClick: () -> Unit = {},
     onCreateClick: () -> Unit = {},
@@ -43,7 +44,6 @@ fun HomeScreen(
                 selectedTab = "Home",
                 onHomeClick = {},
                 onHistoryClick = onSeeAllHistoryClick,
-                onCreateClick = onCreateClick,
                 onProfileClick = onProfileClick
             )
         }
@@ -59,8 +59,10 @@ fun HomeScreen(
 
             Text(
                 text = "Halo, $userName! 👋",
+                fontFamily = AnthropicSansFamily,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.4).sp,
                 color = TextDark
             )
 
@@ -68,6 +70,7 @@ fun HomeScreen(
 
             Text(
                 text = "Mau hitung patungan apa hari ini?",
+                fontFamily = AnthropicSansFamily,
                 fontSize = 13.sp,
                 color = TextGray
             )
@@ -75,7 +78,7 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             TotalCard(
-                latestBill = latestBill,
+                bills = bills,
                 onSummaryClick = {
                     latestBill?.let { onSummaryClick(it) }
                 }
@@ -85,8 +88,10 @@ fun HomeScreen(
 
             Text(
                 text = "Mulai patungan",
+                fontFamily = AnthropicSansFamily,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.2).sp,
                 color = TextDark
             )
 
@@ -124,15 +129,18 @@ fun HomeScreen(
             ) {
                 Text(
                     text = "Riwayat terbaru",
+                    fontFamily = AnthropicSansFamily,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp,
                     color = TextDark
                 )
 
                 Text(
                     text = "Lihat semua",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontFamily = AnthropicSansFamily,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = Maroon,
                     modifier = Modifier.clickable { onSeeAllHistoryClick() }
                 )
@@ -155,6 +163,7 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = "Belum ada riwayat patungan",
+                            fontFamily = AnthropicSansFamily,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextDark
@@ -162,7 +171,9 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Mulai dengan Scan struk atau Input manual untuk mencatat sesi patungan pertamamu.",
-                            fontSize = 11.sp,
+                            fontFamily = AnthropicSansFamily,
+                            fontSize = 11.5.sp,
+                            lineHeight = 16.sp,
                             color = TextGray,
                             textAlign = TextAlign.Center
                         )
