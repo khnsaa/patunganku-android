@@ -1,6 +1,7 @@
 package com.patunganku.app.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,41 +13,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.patunganku.app.ui.theme.AnthropicSansFamily
+import com.patunganku.app.utils.LightPink
+import com.patunganku.app.utils.Maroon
 
 @Composable
-fun StatusLunas(
-    isLunas: Boolean,
+fun StatusLunasChip(
+    isPaid: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val backgroundColor = if (isLunas) {
-        Color(0xFFE5F5E9)
-    } else {
-        Color(0xFFFCE8E8)
-    }
-
-    val textColor = if (isLunas) {
-        Color(0xFF248447)
-    } else {
-        Color(0xFFC03939)
-    }
-
     Box(
         modifier = modifier
             .background(
-                backgroundColor,
-                RoundedCornerShape(50.dp)
+                color = if (isPaid) Color(0xFFE3F4E8) else LightPink.copy(alpha = 0.75f),
+                shape = RoundedCornerShape(11.dp)
             )
-            .padding(
-                horizontal = 12.dp,
-                vertical = 6.dp
-            ),
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = if (isLunas) "Lunas" else "Belum Lunas",
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            color = textColor
+            text = if (isPaid) "Lunas" else "Tandai",
+            fontFamily = AnthropicSansFamily,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (isPaid) Color(0xFF1F7A3E) else Maroon
         )
     }
 }

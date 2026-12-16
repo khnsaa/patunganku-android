@@ -1,61 +1,71 @@
 package com.patunganku.app.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Surface
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.patunganku.app.utils.Maroon
-import com.patunganku.app.utils.TextGray
+import com.patunganku.app.ui.theme.AnthropicSansFamily
+import com.patunganku.app.utils.*
 
 @Composable
 fun BottomNavigation(
-    selectedTab: String = "Home",
-    onHomeClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
+    selectedTab: String,
+    onHomeClick: () -> Unit,
+    onHistoryClick: () -> Unit,
     onCreateClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit
 ) {
-    Surface(
-        color = Color.White,
-        shadowElevation = 8.dp
+    val activeKey = selectedTab.lowercase()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White)
     ) {
+        HorizontalDivider(color = BorderPink.copy(alpha = 0.6f))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .height(62.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            NavigationItem(
-                icon = "⌂",
-                title = "Home",
-                selected = selectedTab == "Home",
+            NavBarItem(
+                label = "Home",
+                selected = activeKey == "home",
+                selectedIcon = Icons.Filled.Home,
+                unselectedIcon = Icons.Outlined.Home,
                 onClick = onHomeClick
             )
-            NavigationItem(
-                icon = "◷",
-                title = "Riwayat",
-                selected = selectedTab == "Riwayat",
+            NavBarItem(
+                label = "Riwayat",
+                selected = activeKey == "riwayat" || activeKey == "history",
+                selectedIcon = Icons.Filled.DateRange,
+                unselectedIcon = Icons.Outlined.DateRange,
                 onClick = onHistoryClick
             )
-            NavigationItem(
-                icon = "+",
-                title = "Buat",
-                selected = selectedTab == "Buat",
-                onClick = onCreateClick
-            )
-            NavigationItem(
-                icon = "♙",
-                title = "Profil",
-                selected = selectedTab == "Profil",
+            NavBarItem(
+                label = "Profil",
+                selected = activeKey == "profil" || activeKey == "profile",
+                selectedIcon = Icons.Filled.Person,
+                unselectedIcon = Icons.Outlined.Person,
                 onClick = onProfileClick
             )
         }
@@ -63,36 +73,34 @@ fun BottomNavigation(
 }
 
 @Composable
-fun NavigationItem(
-    icon: String,
-    title: String,
+private fun NavBarItem(
+    label: String,
     selected: Boolean,
-    onClick: () -> Unit = {}
+    selectedIcon: ImageVector,
+    unselectedIcon: ImageVector,
+    onClick: () -> Unit
 ) {
-    val color = if (selected) Maroon else TextGray
+    val tintColor = if (selected) Maroon else TextGray
 
     Column(
         modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Text(
-            text = icon,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            color = color
+        Icon(
+            imageVector = if (selected) selectedIcon else unselectedIcon,
+            contentDescription = label,
+            modifier = Modifier.size(21.dp),
+            tint = tintColor
         )
-
         Text(
-            text = title,
-            fontSize = 9.sp,
-            color = color,
-            fontWeight = if (selected) {
-                FontWeight.Bold
-            } else {
-                FontWeight.Normal
-            }
+            text = label,
+            fontFamily = AnthropicSansFamily,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = tintColor
         )
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.patunganku.app.ui.theme.AnthropicSansFamily
 import com.patunganku.app.utils.*
 
 @Composable
@@ -24,91 +25,84 @@ fun HistoryCard(
     title: String,
     date: String,
     amount: String,
-    memberCount: Int = 4,
-    isAllPaid: Boolean? = null,
-    onClick: () -> Unit = {}
+    memberCount: Int,
+    isAllPaid: Boolean,
+    onClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(15.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        border = BorderStroke(0.7.dp, BorderPink)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, BorderPink),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .background(LightPink, CircleShape),
+                    .size(40.dp)
+                    .background(LightPink.copy(alpha = 0.85f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = initial.uppercase(),
-                    fontSize = 13.sp,
+                    fontFamily = AnthropicSansFamily,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Maroon
                 )
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    fontSize = 12.sp,
+                    fontFamily = AnthropicSansFamily,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextDark
                 )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "$date • $memberCount anggota",
-                    fontSize = 10.sp,
+                    text = "$date • $memberCount orang",
+                    fontFamily = AnthropicSansFamily,
+                    fontSize = 11.sp,
                     color = TextGray
                 )
             }
 
+            Spacer(modifier = Modifier.width(10.dp))
+
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = amount,
-                    fontSize = 12.sp,
+                    fontFamily = AnthropicSansFamily,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextDark
+                    color = Maroon
                 )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                if (isAllPaid != null) {
-                    val statusText = if (isAllPaid) "Selesai" else "Belum lunas"
-                    val statusBg = if (isAllPaid) Color(0xFFE7F7EE) else Color(0xFFFFF1E6)
-                    val statusColor = if (isAllPaid) Color(0xFF1F8B4D) else Color(0xFFC25E00)
-
-                    Box(
-                        modifier = Modifier
-                            .background(statusBg, RoundedCornerShape(6.dp))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = statusText,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = statusColor
+                Spacer(modifier = Modifier.height(3.dp))
+                Box(
+                    modifier = Modifier
+                        .background(
+                            color = if (isAllPaid) Color(0xFFE3F4E8) else LightPink.copy(alpha = 0.75f),
+                            shape = RoundedCornerShape(8.dp)
                         )
-                    }
-                } else {
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                ) {
                     Text(
-                        text = "$memberCount anggota",
-                        fontSize = 9.sp,
-                        color = TextGray
+                        text = if (isAllPaid) "Lunas" else "Belum lunas",
+                        fontFamily = AnthropicSansFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isAllPaid) Color(0xFF1F7A3E) else Maroon
                     )
                 }
             }

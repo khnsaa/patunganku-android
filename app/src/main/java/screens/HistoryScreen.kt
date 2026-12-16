@@ -1,4 +1,4 @@
-package com.patunganku.app.screens
+package screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,6 +23,7 @@ import com.patunganku.app.components.HistoryCard
 import com.patunganku.app.domain.model.Bill
 import com.patunganku.app.state.calculateGrandTotal
 import com.patunganku.app.state.isAllPaid
+import com.patunganku.app.ui.theme.AnthropicSansFamily
 import com.patunganku.app.utils.*
 import kotlin.math.roundToLong
 
@@ -32,7 +33,7 @@ fun HistoryScreen(
     onBack: () -> Unit,
     onBillClick: (Bill) -> Unit,
     onHomeClick: () -> Unit,
-    onCreateClick: () -> Unit,
+    onCreateClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -58,7 +59,6 @@ fun HistoryScreen(
                 selectedTab = "Riwayat",
                 onHomeClick = onHomeClick,
                 onHistoryClick = {},
-                onCreateClick = onCreateClick,
                 onProfileClick = onProfileClick
             )
         }
@@ -81,12 +81,15 @@ fun HistoryScreen(
                 Column {
                     Text(
                         text = "Riwayat",
+                        fontFamily = AnthropicSansFamily,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.3).sp,
                         color = TextDark
                     )
                     Text(
                         text = "Semua aktivitas patunganmu",
+                        fontFamily = AnthropicSansFamily,
                         fontSize = 12.sp,
                         color = TextGray
                     )
@@ -102,10 +105,16 @@ fun HistoryScreen(
                 placeholder = {
                     Text(
                         text = "Cari nama patungan...",
+                        fontFamily = AnthropicSansFamily,
                         fontSize = 13.sp,
                         color = TextGray
                     )
                 },
+                textStyle = LocalTextStyle.current.copy(
+                    fontFamily = AnthropicSansFamily,
+                    fontSize = 13.sp,
+                    color = TextDark
+                ),
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -143,6 +152,7 @@ fun HistoryScreen(
                     ) {
                         Text(
                             text = filter,
+                            fontFamily = AnthropicSansFamily,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (isSelected) Color.White else Maroon
@@ -166,6 +176,7 @@ fun HistoryScreen(
                         } else {
                             "Tidak ada patungan yang cocok dengan pencarian."
                         },
+                        fontFamily = AnthropicSansFamily,
                         fontSize = 13.sp,
                         color = TextGray,
                         textAlign = TextAlign.Center

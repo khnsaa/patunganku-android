@@ -16,62 +16,80 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.patunganku.app.ui.theme.AnthropicSansFamily
 import com.patunganku.app.utils.*
 
 @Composable
 fun MemberRow(
     name: String,
-    onRemove: () -> Unit
+    amountText: String? = null,
+    onRemove: (() -> Unit)? = null
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        border = BorderStroke(1.dp, BorderPink)
+            .padding(bottom = 10.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, BorderPink),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp),
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
-                    .background(LightPink, CircleShape),
+                    .size(36.dp)
+                    .background(LightPink.copy(alpha = 0.85f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = name.firstOrNull()?.uppercase() ?: "?",
-                    fontSize = 11.sp,
+                    fontFamily = AnthropicSansFamily,
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = Maroon
                 )
             }
 
-            Spacer(modifier = Modifier.width(13.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
-            Text(
-                text = name,
-                modifier = Modifier.weight(1f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TextDark
-            )
-
-            if (!name.equals("Devi (Kamu)", true)) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "×",
-                    modifier = Modifier
-                        .clickable(onClick = onRemove)
-                        .padding(horizontal = 5.dp),
-                    fontSize = 18.sp,
-                    color = TextGray
+                    text = name,
+                    fontFamily = AnthropicSansFamily,
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextDark
                 )
+                if (amountText != null) {
+                    Text(
+                        text = amountText,
+                        fontFamily = AnthropicSansFamily,
+                        fontSize = 11.5.sp,
+                        color = TextGray
+                    )
+                }
+            }
+
+            if (onRemove != null) {
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .background(Color(0xFFFDF6F8), CircleShape)
+                        .clickable { onRemove() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "×",
+                        fontFamily = AnthropicSansFamily,
+                        fontSize = 17.sp,
+                        color = TextGray
+                    )
+                }
             }
         }
     }
