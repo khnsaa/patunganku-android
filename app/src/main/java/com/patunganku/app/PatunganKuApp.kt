@@ -171,7 +171,7 @@ fun PatunganKuApp() {
 
     var userName by remember {
         mutableStateOf(
-            preferences.getString("user_name", "Diah") ?: "Diah"
+            preferences.getString("user_name", "") ?: ""
         )
     }
 
@@ -277,7 +277,7 @@ fun PatunganKuApp() {
             )
 
             AppPage.HOME -> HomeScreen(
-                userName = userName.ifBlank { "Diah" },
+                userName = userName,
                 bills = savedBills,
                 onScanClick = {
                     patunganState.resetDraft("Patungan Scan Struk")
@@ -432,7 +432,7 @@ fun PatunganKuApp() {
 
             AppPage.SPLIT -> SplitScreen(
                 participants = patunganState.draftParticipants,
-                activeUserName = userName.ifBlank { "Diah" },
+                activeUserName = userName,
                 onAddParticipant = { name ->
                     patunganState.addParticipant(name)
                 },
